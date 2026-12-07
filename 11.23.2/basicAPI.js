@@ -17,13 +17,69 @@ const books = [
     { id: 10, title: "The Odyssey", author: "Homer" }
 ];
 
-app.use("/books", (req, res) => {
-    app.use(res.json(books));
+app.get("/books", (req, res) => {
+    res.json(books);
 });
 
 app.get("/", (req, res) => {
     res.send("<h1>Hello, World!</h1>");
 });
+
+app.get("/books/:id", (req, res) => {
+    const bookId = +req.params.id;
+    const book = books.find(b => b.id === bookId);
+    if (!book)
+        res.status(404).json({ error: "Book not found" });
+    else
+        res.json(book);
+});
+
+app.post("/books", (req, res) => {
+    const { title } = req.body;
+    if (!title) {
+        return res.status(400).json({ error: "Title is required" });
+    }
+    const id = Math.max(...books.map(b => b.id)) + 1;
+    const newBook = { id, title };
+    books.push(newBook);
+    res.status(201).json(newBook);
+});
+
+app.put("/books/:id", (req, res) => {
+    const bookId = +req.params.id;
+    const { title } = req.body;
+    if (!title) {
+        return res.status(400).json({ error: "Title is required" });
+    }
+    const book = books.find(b => b.id === bookId);
+    if (!book) {
+        const id = Math.max(...books.map(b => b.id)) + 1;
+        const newBook = { id, title };
+        books.push(newBook);
+        res.status(201).json(newBook);
+    }
+    book.title = title;
+    res.json(book);
+});
+
+app.delete("/books/:id", (req, res) => {
+    const bookId = +req.params.id;
+    const book = books.find(b => b.id === bookId);
+    if (!book)
+        res.status(404).json({ error: "Book not found" });
+
+    books.splice(books.indexOf(book), 1);
+    res.json({ message: "Book deleted successfully" });
+
+});
+
+app.post("/books", (req, res) => {
+    const newBook = req.body;
+    newBook.id = books.length + 1;
+    books.push(newBook);
+    res.status(201).json(newBook);
+});
+
 
 app.listen(port, () => {
     console.log(`Server is running on http://localhost:${port}`);
